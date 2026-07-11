@@ -8,6 +8,23 @@ The goal of this project is to build a collection of practical tools that improv
 
 Rather than creating isolated scripts, this project is being developed as a maintainable software application using modern Python development practices.
 
+## Current Features
+
+- Compare two Excel workbooks
+- Compare using a business key
+- Detect new records
+- Detect deleted records
+- Detect modified records
+- Detect cell-level changes
+- Column statistics
+- Validation checks
+- Professional Excel report
+- Execution time measurement
+
+## Current Version
+
+Release **0.1.1**
+
 ## Planned Modules
 
 - Excel Compare Tool

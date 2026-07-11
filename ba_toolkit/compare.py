@@ -32,20 +32,34 @@ def compare_dataframes(
 
     # ---------- Validation ----------
 
-    if primary_key not in old_df.columns:
+# ---------- Validation ----------
+
+    old_exists = primary_key in old_df.columns
+    new_exists = primary_key in new_df.columns
+
+    if not old_exists and not new_exists:
         result.validation_errors.append(
             ValidationError(
                 category="Primary Key",
-                message=f"{primary_key} not found in OLD workbook.",
-            )
+                message="Primary Key column not found in BOTH workbooks.",
         )
+    )
         return result
 
-    if primary_key not in new_df.columns:
+    if not old_exists:
         result.validation_errors.append(
             ValidationError(
                 category="Primary Key",
-                message=f"{primary_key} not found in NEW workbook.",
+                message="Primary Key column not found in OLD workbook.",
+        )
+    )
+        return result
+
+    if not new_exists:
+        result.validation_errors.append(
+            ValidationError(
+                category="Primary Key",
+                message="Primary Key column not found in NEW workbook.",
             )
         )
         return result

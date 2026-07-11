@@ -6,12 +6,26 @@ Release 0.1
 Generate an Excel comparison report from ComparisonResult.
 """
 
+from cProfile import label
+from datetime import datetime
 from pathlib import Path
+
 from openpyxl import Workbook
-from openpyxl.styles import Font
+from openpyxl.styles import Font, PatternFill
 
 from .models import ComparisonResult
 
+SUCCESS_FILL = PatternFill(
+    fill_type="solid",
+    start_color="C6EFCE",
+    end_color="C6EFCE",
+)
+
+ERROR_FILL = PatternFill(
+    fill_type="solid",
+    start_color="FFC7CE",
+    end_color="FFC7CE",
+)
 
 def _autosize(ws):
     for col in ws.columns:
@@ -19,26 +33,102 @@ def _autosize(ws):
         ws.column_dimensions[col[0].column_letter].width = min(length + 2, 50)
 
 
-def generate_report(result: ComparisonResult, output_file: str = "reports/Comparison_Report.xlsx") -> str:
+def generate_report(
+    result: ComparisonResult,
+    old_file: str,
+    new_file: str,
+    primary_key: str,
+    execution_time: float,
+    output_file: str = "reports/Comparison_Report.xlsx",
+) -> str:
     wb = Workbook()
 
     ws = wb.active
     ws.title = "Dashboard"
-    ws["A1"] = "BA Toolkit Comparison Report"
-    ws["A1"].font = Font(bold=True, size=14)
 
-    rows = [
-        ("Modified Records", result.summary.modified_records),
-        ("New Records", result.summary.new_records),
-        ("Deleted Records", result.summary.deleted_records),
-        ("Matched Records", result.summary.matched_records),
-        ("Cell Changes", result.summary.total_cell_changes),
+    ws["A1"] = "BA TOOLKIT REPORT"
+    ws["A1"].font = Font(size=16, bold=True)
+
+    if result.validation_errors:
+        status = "COMPARISON FAILED"
+        modified = "N/A"
+        new = "N/A"
+        deleted = "N/A"
+        matched = "N/A"
+        cell_changes = "N/A"
+        note = 'Validation error(s) detected. See "Validation Errors" worksheet.'
+    else:
+        status = "COMPARISON SUCCESSFUL"
+        modified = result.summary.modified_records
+        new = result.summary.new_records
+        deleted = result.summary.deleted_records
+        matched = result.summary.matched_records
+        cell_changes = result.summary.total_cell_changes
+        note = "Comparison completed successfully."
+
+    generated = datetime.now().strftime("%d-%b-%Y %I:%M:%S %p")
+
+    dashboard_rows = [
+
+        ("STATUS", status),
+        ("", ""),
+
+        ("Old Workbook", old_file),
+        ("New Workbook", new_file),
+        ("Primary Key", primary_key),
+        ("Execution Time", f"{execution_time:.3f} sec"),
+        ("Generated", generated),
+
+        ("", ""),
+
+        ("Modified Records", modified),
+        ("New Records", new),
+        ("Deleted Records", deleted),
+        ("Matched Records", matched),
+        ("Cell Changes", cell_changes),
+
+        ("", ""),
+
+        ("Notes", note),
     ]
-    r = 3
-    for k, v in rows:
-        ws.cell(row=r, column=1).value = k
-        ws.cell(row=r, column=2).value = v
-        r += 1
+
+    row = 3
+
+    for label, value in dashboard_rows:
+
+        ws.cell(row=row, column=1).value = label
+        ws.cell(row=row, column=2).value = value
+
+        if label == "STATUS":
+
+            ws.cell(row=row, column=2).font = Font(
+            bold=True,
+            size=13,
+            )
+
+        if status == "COMPARISON SUCCESSFUL":
+            ws.cell(row=row, column=2).fill = SUCCESS_FILL
+        else:
+            ws.cell(row=row, column=2).fill = ERROR_FILL
+
+        if label in (
+            "STATUS",
+            "Old Workbook",
+            "New Workbook",
+            "Primary Key",
+            "Execution Time",
+            "Generated",
+            "Modified Records",
+            "New Records",
+            "Deleted Records",
+            "Matched Records",
+            "Cell Changes",
+            "Notes",
+        ):
+            ws.cell(row=row, column=1).font = Font(bold=True)
+
+        row += 1
+
     _autosize(ws)
 
     ws2 = wb.create_sheet("Modified Records")
