@@ -18,21 +18,44 @@ from ba_toolkit.compare import compare_dataframes
 from ba_toolkit.excel import read_excel_file
 from ba_toolkit.report import generate_report
 
-def get_primary_key():
+def get_primary_keys():
     """
-    Prompt until a non-empty primary key is entered.
+    Prompt until at least one primary key is entered.
+
+    Users may enter:
+
+    ACCNO
+
+    or
+
+    BRANCH,ACCNO
+
+    or
+
+    BRANCH,ACCNO,CURRENCY
     """
 
     while True:
 
-        key = input("Primary Key : ").strip()
+        keys = input("Primary Key(s) : ").strip()
 
-        if key:
-            return key
+        if not keys:
+            print()
+            print("At least one Primary Key is required.")
+            print()
+            continue
+
+        primary_keys = [
+            key.strip()
+            for key in keys.split(",")
+            if key.strip()
+        ]
+
+        if primary_keys:
+            return primary_keys
 
         print()
-        print("Primary Key cannot be blank.")
-        print("Please enter a valid column name.")
+        print("Invalid Primary Key.")
         print()
 
 def compare_excel():
@@ -44,23 +67,23 @@ def compare_excel():
 
     new_file = input("New workbook : ").strip()
 
-    primary_key = get_primary_key()
+    primary_keys = get_primary_keys()
 
     try:
         start_time = time.perf_counter()
         
         print("\nReading workbooks...")
-
-        old_df = read_excel_file(old_file)
-
-        new_df = read_excel_file(new_file)
+        old_df, old_sheet = read_excel_file(old_file)
+        new_df, new_sheet = read_excel_file(new_file)
 
         print("Comparing...")
 
         result = compare_dataframes(
             old_df,
             new_df,
-            primary_key,
+            primary_keys,
+            old_sheet,
+            new_sheet,
         )
 
         execution_time = time.perf_counter() - start_time
@@ -71,7 +94,7 @@ def compare_excel():
             result=result,
             old_file=Path(old_file).name,
             new_file=Path(new_file).name,
-            primary_key=primary_key,
+            primary_key=", ".join(primary_keys),
             execution_time=execution_time,
         )
         

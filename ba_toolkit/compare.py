@@ -8,6 +8,7 @@ Core comparison engine.
 
 from dataclasses import asdict
 from typing import Any
+from numpy import rint
 import pandas as pd
 
 from .models import (
@@ -22,8 +23,12 @@ from .models import (
 def compare_dataframes(
     old_df: pd.DataFrame,
     new_df: pd.DataFrame,
-    primary_key: str,
+    primary_keys: list[str],
+    old_sheet: str,
+    new_sheet: str,
 ) -> ComparisonResult:
+
+
     """
     Compare two DataFrames using a business key.
     """
@@ -31,37 +36,45 @@ def compare_dataframes(
     result = ComparisonResult()
 
     # ---------- Validation ----------
+     
+    for key in primary_keys:
 
-# ---------- Validation ----------
+        old_exists = key in old_df.columns
+        new_exists = key in new_df.columns
 
-    old_exists = primary_key in old_df.columns
-    new_exists = primary_key in new_df.columns
 
     if not old_exists and not new_exists:
         result.validation_errors.append(
             ValidationError(
                 category="Primary Key",
-                message="Primary Key column not found in BOTH workbooks.",
-        )
-    )
+                workbook="BOTH",
+                count=0,
+                message=f"{key} not found in BOTH workbooks.",
+                )
+            )
+            
         return result
 
     if not old_exists:
         result.validation_errors.append(
             ValidationError(
                 category="Primary Key",
-                message="Primary Key column not found in OLD workbook.",
-        )
-    )
+                workbook="OLD",
+                count=0,
+                message=f"{key} not found in OLD workbook.",
+                )
+            )
         return result
 
     if not new_exists:
         result.validation_errors.append(
             ValidationError(
                 category="Primary Key",
-                message="Primary Key column not found in NEW workbook.",
+                workbook="NEW",
+                count=0,
+                message=f"{key} not found in NEW workbook.",
+                )
             )
-        )
         return result
 
     if list(old_df.columns) != list(new_df.columns):
@@ -73,47 +86,122 @@ def compare_dataframes(
         )
         return result
 
-    if old_df[primary_key].isna().any():
+    if old_df[primary_keys].isna().any().any():
         result.validation_errors.append(
             ValidationError(
                 category="Primary Key",
+                workbook="OLD",
                 message="Blank primary key(s) found in OLD workbook.",
             )
         )
         return result
 
-    if new_df[primary_key].isna().any():
+    if new_df[primary_keys].isna().any().any():
         result.validation_errors.append(
             ValidationError(
                 category="Primary Key",
+                workbook="NEW",
                 message="Blank primary key(s) found in NEW workbook.",
             )
         )
         return result
 
-    if old_df[primary_key].duplicated().any():
+    if old_df.duplicated(subset=primary_keys).any():
+
+        duplicates = old_df.loc[
+            old_df.duplicated(subset=primary_keys, keep=False),
+            primary_keys
+        ]
+        summary = []
+
+        grouped = duplicates.groupby(primary_keys, sort=True)
+
+        for key_values, group in grouped:
+
+            if not isinstance(key_values, tuple):
+                key_values = (key_values,)
+
+                business_key = " | ".join(map(str, key_values))
+
+                excel_rows = ", ".join(
+                str(i + 2)
+                for i in group.index
+            )
+
+            summary.append(
+                {
+                    "Workbook": "OLD",
+                    "Worksheet": old_sheet,
+                    "Business Key": business_key,
+                    "Occurrences": len(group),
+                    "Excel Rows": excel_rows,
+                }
+            )
+
+
+
         result.validation_errors.append(
             ValidationError(
-                category="Primary Key",
-                message="Duplicate primary key(s) found in OLD workbook.",
+                category="Duplicate Primary Key",
+                workbook="OLD",
+                count = len(duplicates.drop_duplicates()),
+                message="Duplicate primary keys found.",
+                details=summary,
             )
         )
+
         return result
 
-    if new_df[primary_key].duplicated().any():
+    if new_df.duplicated(subset=primary_keys).any():
+
+        duplicates = new_df.loc[
+            new_df.duplicated(subset=primary_keys, keep=False),
+        primary_keys
+        ]
+
+        summary = []
+
+        grouped = duplicates.groupby(primary_keys, sort=True)
+
+        for key_values, group in grouped:
+
+            if not isinstance(key_values, tuple):
+                key_values = (key_values,)
+
+                business_key = " | ".join(map(str, key_values))
+
+                excel_rows = ", ".join(
+                str(i + 2)
+                for i in group.index
+            )
+
+            summary.append(
+                {
+                    "Workbook": "NEW",
+                    "Worksheet": new_sheet,
+                    "Business Key": business_key,
+                    "Occurrences": len(group),
+                    "Excel Rows": excel_rows,
+                }
+            )
+
         result.validation_errors.append(
             ValidationError(
-                category="Primary Key",
-                message="Duplicate primary key(s) found in NEW workbook.",
+                category="Duplicate Primary Key",
+                workbook="NEW",
+                count = len(duplicates.drop_duplicates()),
+                message="Duplicate primary keys found.",
+                details=summary,
             )
         )
+
         return result
 
     result.summary.total_old_records = len(old_df)
     result.summary.total_new_records = len(new_df)
 
-    old_index = old_df.set_index(primary_key).to_dict("index")
-    new_index = new_df.set_index(primary_key).to_dict("index")
+    old_index = old_df.set_index(primary_keys).to_dict("index")
+    new_index = new_df.set_index(primary_keys).to_dict("index")
 
     old_keys = set(old_index.keys())
     new_keys = set(new_index.keys())
@@ -123,19 +211,29 @@ def compare_dataframes(
     deleted_only = old_keys - new_keys
 
     for key in sorted(new_only):
-        row = {primary_key: key}
+        row = {}
+        if len(primary_keys) == 1:
+            row[primary_keys[0]] = key
+        else:
+            for column, value in zip(primary_keys, key):
+                row[column] = value        
         row.update(new_index[key])
         result.new_records.append(row)
 
     for key in sorted(deleted_only):
-        row = {primary_key: key}
+        row = {}
+        if len(primary_keys) == 1:
+            row[primary_keys[0]] = key
+        else:
+            for column, value in zip(primary_keys, key):
+                row[column] = value
         row.update(old_index[key])
         result.deleted_records.append(row)
 
     column_stats = {
         c: ColumnStatistic(column_name=c)
         for c in old_df.columns
-        if c != primary_key
+        if c not in primary_keys
     }
 
     for key in sorted(common_keys):
@@ -148,7 +246,7 @@ def compare_dataframes(
 
         for column in old_df.columns:
 
-            if column == primary_key:
+            if column in primary_keys:
                 continue
 
             old_value = old_row[column]

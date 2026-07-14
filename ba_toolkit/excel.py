@@ -9,13 +9,14 @@ from pathlib import Path
 import pandas as pd
 
 
-def read_excel_file(file_path: str) -> pd.DataFrame:
+def read_excel_file(file_path: str) -> tuple[pd.DataFrame, str]:
     """
-    Read an Excel workbook.
+    Read the first worksheet from an Excel workbook.
 
     Returns
     -------
-    pandas.DataFrame
+    tuple[pandas.DataFrame, str]
+        DataFrame and worksheet name.
     """
 
     path = Path(file_path)
@@ -23,4 +24,14 @@ def read_excel_file(file_path: str) -> pd.DataFrame:
     if not path.exists():
         raise FileNotFoundError(f"File not found: {file_path}")
 
-    return pd.read_excel(path)
+    excel = pd.ExcelFile(path)
+
+    # First worksheet only (v0.2)
+    sheet_name = excel.sheet_names[0]
+
+    df = pd.read_excel(
+        excel,
+        sheet_name=sheet_name,
+    )
+
+    return df, sheet_name

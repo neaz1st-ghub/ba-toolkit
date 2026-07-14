@@ -91,12 +91,22 @@ class ColumnStatistic:
 @dataclass
 class ValidationError:
     """
-    Stores validation problems discovered before comparison.
+    Stores the result of a validation check.
+
+    A validation may optionally include:
+    - workbook name (OLD / NEW / BOTH)
+    - number of affected records
+    - detailed values (duplicate keys, missing columns, etc.)
     """
 
     category: str
     message: str
 
+    workbook: str = ""
+
+    count: int = 0
+
+    details: list[Any] = field(default_factory=list)
 # ==========================================================
 # Modified Record
 # ==========================================================
