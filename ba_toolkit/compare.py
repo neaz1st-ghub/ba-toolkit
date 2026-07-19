@@ -1,7 +1,9 @@
 
 """
-BA Toolkit - compare.py
-Version 0.1 (Skeleton)
+BA Toolkit
+Version: 0.2 RC1
+
+Report generation module.
 
 Core comparison engine.
 """
@@ -10,9 +12,11 @@ from dataclasses import asdict
 from typing import Any
 from numpy import rint
 import pandas as pd
+import numbers
 
 from .models import (
     ComparisonResult,
+    ComparisonOptions,
     ModifiedRecord,
     ModifiedCell,
     ColumnStatistic,
@@ -23,18 +27,18 @@ from .models import (
 def compare_dataframes(
     old_df: pd.DataFrame,
     new_df: pd.DataFrame,
-    primary_keys: list[str],
+    options: ComparisonOptions,
     old_sheet: str,
     new_sheet: str,
 ) -> ComparisonResult:
-
 
     """
     Compare two DataFrames using a business key.
     """
 
     result = ComparisonResult()
-
+    primary_keys = options.primary_keys
+    tolerance = options.numeric_tolerance
     # ---------- Validation ----------
      
     for key in primary_keys:
@@ -121,9 +125,9 @@ def compare_dataframes(
             if not isinstance(key_values, tuple):
                 key_values = (key_values,)
 
-                business_key = " | ".join(map(str, key_values))
+            business_key = " | ".join(map(str, key_values))
 
-                excel_rows = ", ".join(
+            excel_rows = ", ".join(
                 str(i + 2)
                 for i in group.index
             )
@@ -168,9 +172,9 @@ def compare_dataframes(
             if not isinstance(key_values, tuple):
                 key_values = (key_values,)
 
-                business_key = " | ".join(map(str, key_values))
+            business_key = " | ".join(map(str, key_values))
 
-                excel_rows = ", ".join(
+            excel_rows = ", ".join(
                 str(i + 2)
                 for i in group.index
             )
@@ -257,22 +261,34 @@ def compare_dataframes(
                 continue
 
             if old_value != new_value:
+                # Optional numeric tolerance
+                if (
+                    tolerance is not None
+                    and isinstance(old_value, numbers.Number)
+                    and isinstance(new_value, numbers.Number)
+                    and abs(old_value - new_value) <= tolerance
+                ):
 
-                changed = True
+                    column_stats[column].matched += 1
+                    result.summary.matched_by_tolerance += 1
 
-                modified.changed_cells.append(
-                    ModifiedCell(
-                        key=key,
-                        column=column,
-                        old_value=old_value,
-                        new_value=new_value,
+                else:
+
+                    changed = True
+
+                    modified.changed_cells.append(
+                        ModifiedCell(
+                            key=key,
+                            column=column,
+                            old_value=old_value,
+                            new_value=new_value,
+                        )
                     )
-                )
-
-                column_stats[column].mismatched += 1
-                result.summary.total_cell_changes += 1
+                    column_stats[column].mismatched += 1
+                    result.summary.total_cell_changes += 1
 
             else:
+
                 column_stats[column].matched += 1
 
         if changed:

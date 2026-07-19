@@ -1,12 +1,11 @@
 
 """
-BA Toolkit - report.py
-Release 0.1
+BA Toolkit
+Version: 0.2 RC1
 
-Generate an Excel comparison report from ComparisonResult.
+Report generation module.
 """
 
-from cProfile import label
 from datetime import datetime
 from dbm import error
 from pathlib import Path
@@ -45,17 +44,15 @@ def _format_key(key):
 
     return str(key)
 
-
-
 def generate_report(
     result: ComparisonResult,
     old_file: str,
     new_file: str,
     primary_key: str,
     execution_time: float,
+    numeric_tolerance: float | None,
     output_file: str = "reports/Comparison_Report.xlsx",
 ) -> str:
-
     wb = Workbook()
 
     ws = wb.active
@@ -110,6 +107,12 @@ def generate_report(
         
         ("New Workbook", new_file),
         ("Primary Key", primary_key),
+        (
+            "Numeric Tolerance",
+            "Disabled"
+            if numeric_tolerance is None
+            else numeric_tolerance,
+        ),
         ("Execution Time", f"{execution_time:.3f} sec"),
         ("Generated", generated),
 
@@ -120,6 +123,10 @@ def generate_report(
         ("Deleted Records", deleted),
         ("Matched Records", matched),
         ("Cell Changes", cell_changes),
+        (
+            "Matched by Tolerance",
+            result.summary.matched_by_tolerance,
+        ),
 
         ("", ""),
 
@@ -159,6 +166,8 @@ def generate_report(
             "Deleted Records",
             "Matched Records",
             "Cell Changes",
+            "Numeric Tolerance",
+            "Matched by Tolerance",
             "Notes",
         ):
             ws.cell(row=row, column=1).font = Font(bold=True)

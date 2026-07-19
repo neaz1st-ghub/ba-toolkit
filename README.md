@@ -1,53 +1,154 @@
-# Business Analyst Productivity Toolkit
+BA Toolkit
+Version
+v0.2 Release Candidate 1
+Overview
+BA Toolkit is a desktop utility designed for Business Analysts, Data Analysts,
+Banking Professionals, and QA teams to compare Excel datasets quickly,
+accurately, and professionally.
 
-A professional Python toolkit designed to automate repetitive tasks performed by Business Analysts.
+The toolkit focuses on identifying business-level differences between two
+datasets while producing clear, audit-friendly reports.
 
-## Vision
+The first module included in BA Toolkit is Excel Comparison.
+Additional tools will be added in future releases.
+Features
+✔ Single Primary Key comparison
 
-The goal of this project is to build a collection of practical tools that improve productivity, reduce manual work, and generate professional outputs for business analysis activities.
+✔ Composite Primary Keys
 
-Rather than creating isolated scripts, this project is being developed as a maintainable software application using modern Python development practices.
+✔ Modified Record detection
 
-## Current Features
+✔ New Record detection
 
-- Compare two Excel workbooks
-- Compare using a business key
-- Detect new records
-- Detect deleted records
-- Detect modified records
-- Detect cell-level changes
-- Column statistics
-- Validation checks
-- Professional Excel report
-- Execution time measurement
+✔ Deleted Record detection
 
-## Current Version
+✔ Cell-level comparison
 
-Release **0.1.1**
+✔ Column Statistics
 
-## Planned Modules
+✔ Validation Summary
 
-- Excel Compare Tool
-- Data Cleaning Tool
-- Excel Reconciliation
-- UAT Test Case Generator
-- Meeting Minutes Generator
-- SQL Utilities
-- Documentation Generator
-- Banking Utilities
+✔ Duplicate Primary Key reporting
 
-## Technology Stack
+✔ Numeric Tolerance (optional)
 
-- Python
-- Git & GitHub
-- pandas
-- openpyxl
-- pytest
+✔ Professional Excel reports
 
-Additional technologies will be introduced as the project evolves.
+✔ Dynamic worksheet names
 
-## Project Status
+✔ Execution time reporting
+Current Project Structure
+BA Toolkit
+│
+├── app.py
+├── ba_toolkit/
+│   ├── compare.py
+│   ├── excel.py
+│   ├── report.py
+│   └── models.py
+│
+├── reports/
+├── samples/
+├── tests/
+└── README.md
+Requirements
+Python 3.11+
 
-🚧 Under active development.
+pandas
 
-The first milestone focuses on building a professional Excel comparison tool.
+openpyxl
+Installation
+git clone <repository>
+
+cd BA_Toolkit
+
+pip install -r requirements.txt
+Usage
+python app.py
+
+The application will prompt for:
+
+Old Workbook
+
+New Workbook
+
+Primary Key(s)
+
+Numeric Tolerance (optional)
+Report Output
+
+The generated Excel report contains:
+
+Dashboard
+
+Modified Records
+
+New Records
+
+Deleted Records
+
+Column Statistics
+
+Validation Summary
+
+Duplicate Primary Keys
+
+Depending on the comparison results.
+
+Example
+Old Workbook :
+customer_old.xlsx
+
+New Workbook :
+customer_new.xlsx
+
+Primary Key(s) :
+ACCNO
+
+Numeric Tolerance :
+0.01
+Current Limitations
+Single worksheet comparison
+
+Excel (.xlsx) only
+
+Strict column matching
+
+No GUI yet
+
+No PDF/HTML export
+Planned Enhancements
+GUI/Desktop Application
+
+Standalone EXE
+
+Date normalization
+
+Column Mapping
+
+Workbook comparison
+
+Multiple worksheet comparison
+
+CSV support
+
+PDF / HTML / JSON reports
+
+Configuration Profiles
+
+Batch Comparison
+License
+MIT License
+
+(or whichever license you choose later)
+
+Author
+Neaz Mohammed Khan
+
+Business Analyst
+Banking & Data Reconciliation
+Acknowledgements
+Developed as part of a continuous software engineering journey
+towards building practical Business Analyst productivity tools.
+
+Built with Python, pandas and openpyxl.

@@ -24,3 +24,21 @@ htmlcov/
 
 # Generated output
 reports/
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual Environment
+.venv/
+
+# VS Code
+.vscode/
+
+# PyInstaller
+build/
+dist/
+*.spec
+
+# Generated Reports
+reports/*.xlsx

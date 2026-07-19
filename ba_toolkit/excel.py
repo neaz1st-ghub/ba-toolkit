@@ -1,6 +1,8 @@
 """
-BA Toolkit - excel.py
+BA Toolkit
+Version: 0.2 RC1
 
+Report generation module.
 Read Excel workbooks.
 """
 

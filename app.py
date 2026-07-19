@@ -8,8 +8,9 @@ Its only responsibility is to start the application.
 
 """
 BA Toolkit
+Version: 0.2 RC1
 
-Release 0.1
+Report generation module.
 """
 from pathlib import Path
 import time
@@ -17,8 +18,9 @@ import time
 from ba_toolkit.compare import compare_dataframes
 from ba_toolkit.excel import read_excel_file
 from ba_toolkit.report import generate_report
+from ba_toolkit.models import ComparisonOptions
 
-def get_primary_keys():
+def get_comparison_options():
     """
     Prompt until at least one primary key is entered.
 
@@ -52,11 +54,54 @@ def get_primary_keys():
         ]
 
         if primary_keys:
-            return primary_keys
+            numeric_tolerance = get_numeric_tolerance()
+            return ComparisonOptions(
+                primary_keys=primary_keys,
+                numeric_tolerance=numeric_tolerance,
+            )
 
         print()
         print("Invalid Primary Key.")
         print()
+
+def get_numeric_tolerance() -> float | None:
+    """
+    Prompt for an optional numeric tolerance.
+
+    Returns
+    -------
+    float | None
+    """
+
+    while True:
+
+        value = input(
+            "Numeric Tolerance (optional, press Enter to disable): "
+        ).strip()
+
+        if value == "":
+            return None
+
+        try:
+
+            tolerance = float(value)
+
+            if tolerance < 0:
+
+                print()
+                print("Tolerance cannot be negative.")
+                print()
+
+                continue
+
+            return tolerance
+
+        except ValueError:
+
+            print()
+            print("Invalid numeric value.")
+            print()
+
 
 def compare_excel():
 
@@ -67,7 +112,7 @@ def compare_excel():
 
     new_file = input("New workbook : ").strip()
 
-    primary_keys = get_primary_keys()
+    options = get_comparison_options()
 
     try:
         start_time = time.perf_counter()
@@ -81,7 +126,7 @@ def compare_excel():
         result = compare_dataframes(
             old_df,
             new_df,
-            primary_keys,
+            options,
             old_sheet,
             new_sheet,
         )
@@ -90,14 +135,17 @@ def compare_excel():
 
 
         print("Generating report...")
+
         report = generate_report(
             result=result,
             old_file=Path(old_file).name,
             new_file=Path(new_file).name,
-            primary_key=", ".join(primary_keys),
+            primary_key=", ".join(options.primary_keys),
             execution_time=execution_time,
+            numeric_tolerance=options.numeric_tolerance,
         )
-        
+
+
         print("\nComparison completed.")
 
         print(f"Report saved to:\n{report}")

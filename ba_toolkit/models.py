@@ -1,5 +1,8 @@
 """
 BA Toolkit
+Version: 0.2 RC1
+
+Report generation module.
 Data Models
 
 This module defines the data structures used throughout the application.
@@ -40,6 +43,8 @@ class Summary:
     deleted_records: int = 0
 
     total_cell_changes: int = 0
+
+    matched_by_tolerance: int = 0
 
 
 # ==========================================================
@@ -110,7 +115,29 @@ class ValidationError:
 # ==========================================================
 # Modified Record
 # ==========================================================
+@dataclass
+class ComparisonOptions:
+    """
+    User-selected comparison options.
 
+    This dataclass centralizes all comparison settings so that
+    the comparison engine remains independent of the UI.
+    """
+
+    primary_keys: list[str]
+
+    numeric_tolerance: float | None = None
+
+    ignore_case: bool = False
+
+    ignore_spaces: bool = False
+
+    normalize_dates: bool = False
+
+    ignored_columns: list[str] = field(default_factory=list)
+
+    column_mapping_file: str | None = None
+    
 @dataclass
 class ModifiedRecord:
     """
