@@ -295,3 +295,210 @@ Excel Comparison Module
 User feedback is an important part of the BA Toolkit development process.
 
 Suggestions, enhancement requests, and defect reports are encouraged and will be considered for future releases.
+
+
+# BA Toolkit
+## User Guide
+
+Version 0.2 RC2
+
+---
+
+# 1. Overview
+
+BA Toolkit is a desktop utility designed to compare Excel workbooks.
+
+The application identifies:
+
+- New records
+- Deleted records
+- Modified records
+- Unchanged records
+
+A detailed Excel report is generated after each comparison.
+
+---
+
+# 2. Requirements
+
+Supported file type:
+
+- Excel Workbook (.xlsx)
+
+---
+
+# 3. Running the Program
+
+Launch the application.
+
+Main Menu
+
+1. Compare Excel Files
+
+Select option: 1
+
+---
+
+# 4. Comparing Excel Files
+
+The application asks for:
+
+- OLD workbook
+- NEW workbook
+- Primary Key(s)
+- Numeric Tolerance (optional)
+
+Example
+Old workbook :
+New workbook :
+Primary Key(s) :
+Numeric Tolerance :
+
+
+Numeric Tolerance can be left blank to disable.
+
+---
+
+# 5. Multiple Primary Keys
+
+Multiple primary keys are supported.
+
+Separate each key with a comma.
+
+Example
+ACCNO, LOAN_REF
+
+The combined values must uniquely identify each record.
+
+---
+
+# 6. Column Mapping
+
+Column Mapping is optional.
+
+If no mapping workbook is supplied, BA Toolkit compares columns exactly as they appear in both workbooks.
+
+If a mapping workbook is supplied, columns can be renamed before comparison.
+
+This allows workbooks with different column names to be compared without modifying the source files.
+
+---
+
+# 7. Mapping Workbook Format
+
+Worksheet name
+Mappings
+
+
+Required columns
+
+| OLD | NEW | Ignore |
+|-----|-----|--------|
+
+Example
+
+| OLD | NEW | Ignore |
+|-----|-----|--------|
+| ACCNO | ACCOUNT_NO | N |
+| BALANCE | PRINCIPAL | N |
+| COMMENTS | | Y |
+
+Rules
+
+- Ignore accepts only Y or N
+- Ignore = Y excludes the column
+- Ignore = N requires a NEW column
+- Primary Key columns cannot be ignored
+
+---
+
+# 8. Validation
+
+Before comparison begins, BA Toolkit validates:
+
+- Workbook structure
+- Mapping workbook
+- Primary Keys
+- Duplicate mappings
+- Missing mappings
+- Missing workbook columns
+
+If validation fails, comparison is not performed.
+
+The application reports all detected issues together.
+
+---
+
+# 9. Comparison Report
+
+After a successful comparison, an Excel report is generated.
+
+The report includes:
+
+- Summary
+- New Records
+- Deleted Records
+- Modified Records
+- Unchanged Records
+
+---
+
+# 10. Reports Folder
+
+The Reports folder is automatically created.
+
+When using Python:
+project\reports
+
+When using the executable:
+Same folder as BA Toolkit.exe
+
+
+---
+
+# 11. Tips
+
+- Ensure Primary Keys uniquely identify each record.
+- Use Column Mapping when workbook column names differ.
+- Ignore columns that are not relevant to comparison.
+- Use Numeric Tolerance when comparing calculated values.
+
+---
+
+# 12. Troubleshooting
+
+### Mapping validation failed
+
+Review the Mapping workbook for:
+
+- Blank mappings
+- Duplicate mappings
+- Incorrect column names
+- Invalid Ignore values
+
+---
+
+### Comparison was not performed
+
+Check:
+
+- Primary Keys
+- Workbook structure
+- Mapping configuration
+
+Correct the reported issues and run the comparison again.
+
+---
+
+# 13. Current Limitations
+
+Current release supports:
+
+- First worksheet only
+- Excel (.xlsx) files
+
+Additional capabilities will be added in future releases.
+
+---
+
+Thank you for using BA Toolkit.

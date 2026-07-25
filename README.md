@@ -66,6 +66,9 @@ pip install -r requirements.txt
 Usage
 python app.py
 
+pip install colorama
+python.exe -m pip install --upgrade pip
+
 The application will prompt for:
 
 Old Workbook

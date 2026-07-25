@@ -169,3 +169,121 @@ Your feedback is essential in helping improve BA Toolkit and ensuring it meets r
 **Version:** v0.2 Release Candidate 1
 
 **Release Status:** Internal UAT
+
+
+# BA Toolkit
+## Release Notes
+
+Version: 0.2 RC2
+
+Release Date: July 2026
+
+---
+
+## Overview
+
+This release introduces Column Mapping, making it possible to compare Excel workbooks even when column names differ between files.
+
+Users can now rename columns during comparison, ignore unnecessary columns, and receive detailed validation messages before comparison begins.
+
+This significantly reduces manual preparation of source files and improves usability for real-world business analysis.
+
+---
+
+## New Features
+
+### Column Mapping
+
+A mapping workbook can now be supplied before comparison.
+
+The mapping workbook allows users to:
+
+- Rename columns from OLD to NEW
+- Ignore unwanted columns
+- Compare workbooks with different column names
+- Reduce manual editing of source files
+
+---
+
+### Ignore Columns
+
+Columns marked with Ignore = Y are excluded from comparison.
+
+This allows users to ignore audit fields, timestamps, calculated fields, or any columns that are not relevant.
+
+---
+
+### Mapping Validation
+
+The application validates the mapping workbook before comparison.
+
+Validation includes:
+
+- Required worksheet
+- Required columns
+- Invalid Ignore values
+- Blank mappings
+- Duplicate mappings
+- Primary Key protection
+- Missing workbook columns
+
+---
+
+### Improved Validation Messages
+
+Instead of generic errors, the application now reports detailed validation information.
+
+Example:
+Mapping validation failed.
+
+Missing NEW mappings:
+
+• BALANCE
+• RATE
+• ODLIMIT
+
+
+This allows users to correct all issues in a single edit.
+
+---
+
+## Improvements
+
+- Cleaner progress messages
+- Better comparison workflow
+- Improved error reporting
+- Optional Column Mapping support
+- Warning suppression for harmless Excel header/footer messages
+- Output folder automatically created beside the executable
+
+---
+
+## Compatibility
+
+This version is fully backward compatible.
+
+Users who do not require Column Mapping can continue using BA Toolkit exactly as before.
+
+---
+
+## Known Limitations
+
+Current version supports:
+
+- First worksheet only
+- Excel (.xlsx) files only
+
+Future versions will include:
+
+- Multiple worksheet selection
+- Enhanced comparison options
+- GUI interface
+- Standalone Column Rename utility
+
+---
+
+## Thank You
+
+Thank you to everyone participating in User Acceptance Testing (UAT).
+
+Your feedback helps improve BA Toolkit for future releases.

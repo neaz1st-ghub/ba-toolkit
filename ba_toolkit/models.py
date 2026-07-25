@@ -128,6 +128,8 @@ class ComparisonOptions:
 
     numeric_tolerance: float | None = None
 
+    mapping_file: str | None = None
+
     ignore_case: bool = False
 
     ignore_spaces: bool = False
@@ -173,3 +175,24 @@ class ComparisonResult:
     column_statistics: list[ColumnStatistic] = field(default_factory=list)
 
     validation_errors: list[ValidationError] = field(default_factory=list)
+
+@dataclass
+class ColumnMapping:
+    """
+    Maps one OLD workbook column
+    to one NEW workbook column.
+    """
+
+    old_column: str
+    new_column: str
+    ignore: bool = False
+
+@dataclass
+class MappingConfiguration:
+    """
+    Stores all column mappings
+    used for one comparison.
+    """
+
+    mappings: list[ColumnMapping]
+

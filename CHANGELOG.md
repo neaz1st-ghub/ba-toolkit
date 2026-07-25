@@ -113,3 +113,19 @@ The project follows a milestone-based versioning approach during development.
 * Deleted records report.
 * Column statistics.
 * Basic validation.
+
+
+## Version 0.2 RC2
+
+### Added
+- Column Mapping support
+- Ignore Columns
+- Mapping validation
+- Aggregated validation errors
+- Primary Key protection
+
+### Improved
+- Cleaner progress messages
+- Better validation reporting
+- Output folder handling
+- Warning suppression
